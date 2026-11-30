@@ -64,6 +64,31 @@ struct List {
         self.count += 1
     }
 
+    // Puts a name in place of the one at index; an index past the end
+    // changes nothing.
+    fn Set(&self, index i32, $value String) void {
+        if index < 0 || index >= self.count return
+        var start u64 = 0
+        if index > 0 {
+            start = self.endOf(index - 1)
+        }
+        const end = self.endOf(index)
+        const size = text.ByteLen(self.data)
+        const fresh = start + 1 + text.ByteLen(value)
+        self.data = Slice(self.data, 0, start) + "\0" + value +
+            Slice(self.data, end, size)
+        const kept = u64.From(index) else {
+            return
+        }
+        var ends = Slice(self.ends, 0, kept * 10)
+        var at = index
+        while at < self.count {
+            ends += offsetText(self.endOf(at) - end + fresh)
+            at += 1
+        }
+        self.ends = ends
+    }
+
     // Returns the position of the name that ends at an offset of the text,
     // at or after a position, or -1 when none does.
     fn endingAt(self, end u64, from i32) i32 {

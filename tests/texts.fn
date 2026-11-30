@@ -190,6 +190,19 @@ test "texts are quoted and classified as the reference does" {
     expect(out == wanted)
 }
 
+test "a name is put in place of another" {
+    var list = Fields("one two three")
+    list.Set(1, "deux")
+    list.Set(0, "")
+    list.Set(2, "trois et plus")
+    list.Set(3, "ignored")
+    list.Set(-1, "ignored")
+    expect(list.Len() == 3 && list.At(0) == "" && list.At(1) == "deux")
+    expect(list.At(2) == "trois et plus" && list.Find("deux") == 1)
+    list.Append("four")
+    expect(list.At(3) == "four" && list.Contains("trois et plus"))
+}
+
 test "a code point is looked up in a table of ranges" {
     const table = "00004100005a0000e00000e0"
     expect(InRanges(table, 65) && InRanges(table, 90) && InRanges(table, 224))
