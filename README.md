@@ -1,0 +1,30 @@
+# texts
+
+Text helpers and an indexed list of texts for Foundation programs.
+
+- `List` keeps texts in order. `At` reaches any of them without walking the ones before it, and
+  `Find`, `FindFrom` and `Contains` look one up with a single search. `Sorted`, `Without` and
+  `WithoutAt` return new lists.
+- `Fields`, `Lines` and `Split` cut a text into a `List`; `Join` puts one back together.
+- `Cut`, `Trim`, `Lower`, `Replace`, `PadLeft` and `PadRight` work on one text.
+- `ByteAt` and `Slice` are the total forms of the standard ones: out of range gives zero or an
+  empty text instead of an error.
+
+## Use
+
+```
+dependency texts ^0.1.0 registry foundation
+```
+
+```foundation
+import texts
+
+fn names(line String) String {
+    const words = texts.Fields(line).Sorted()
+    texts.Join(words, ", ")
+}
+```
+
+## License
+
+MIT OR Apache-2.0.

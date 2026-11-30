@@ -1,0 +1,197 @@
+package texts
+
+import std.text
+
+// Returns the byte at an index of a text, or zero past its end.
+fn ByteAt(value String, index u64) u64 {
+    const code = text.ByteAt(value, index) else {
+        return 0
+    }
+    code
+}
+
+// Returns the part of a text between two byte offsets, or nothing when
+// they do not name a part of it.
+fn Slice(value String, start u64, end u64) String {
+    const part = text.Slice(value, start, end) else {
+        return ""
+    }
+    part
+}
+
+// Reports whether a byte is ASCII white space.
+fn Blank(code u64) bool {
+    code == 32 || (code >= 9 && code <= 13)
+}
+
+// Drops ASCII white space from both ends of a text.
+fn Trim(value String) String {
+    const size = text.ByteLen(value)
+    var start u64 = 0
+    while start < size && Blank(ByteAt(value, start)) {
+        start += 1
+    }
+    var end = size
+    while end > start && Blank(ByteAt(value, end - 1)) {
+        end -= 1
+    }
+    Slice(value, start, end)
+}
+
+// Splits a text at every occurrence of one byte, keeping the empty
+// parts.
+fn Split(value String, separator u64) List {
+    var out = NewList()
+    const size = text.ByteLen(value)
+    var start u64 = 0
+    var index u64 = 0
+    while index <= size {
+        if index == size || ByteAt(value, index) == separator {
+            out.Append(Slice(value, start, index))
+            start = index + 1
+        }
+        index += 1
+    }
+    out
+}
+
+// Returns the words of a text, split at any run of white space.
+fn Fields(value String) List {
+    var out = NewList()
+    const size = text.ByteLen(value)
+    var start u64 = 0
+    var index u64 = 0
+    while index <= size {
+        if index == size || Blank(ByteAt(value, index)) {
+            if index > start {
+                out.Append(Slice(value, start, index))
+            }
+            start = index + 1
+        }
+        index += 1
+    }
+    out
+}
+
+// Returns the lines of a text, without their line feeds. A text that
+// ends with a line feed has no empty last line.
+fn Lines(value String) List {
+    var out = NewList()
+    const size = text.ByteLen(value)
+    var start u64 = 0
+    var index u64 = 0
+    while index <= size {
+        if index == size || ByteAt(value, index) == 10 {
+            if index > start || index < size {
+                out.Append(Slice(value, start, index))
+            }
+            start = index + 1
+        }
+        index += 1
+    }
+    out
+}
+
+// What `Cut` found around a separator.
+struct Halves {
+    // Holds the text before the separator, or all of it when the
+    // separator is absent.
+    Before String
+    // Holds the text after the separator.
+    After String
+    // Tells that the separator was there.
+    Found bool
+}
+
+// Cuts a text at the first occurrence of a separator.
+fn Cut(value String, separator String) Halves {
+    const found = text.Find(value, separator)
+    match found {
+        None: Halves { Before = text.Copy(value) After = "" Found = false }
+        Some(index): Halves {
+            Before = Slice(value, 0, index)
+            After = Slice(
+                value,
+                index + text.ByteLen(separator),
+                text.ByteLen(value)
+            )
+            Found = true
+        }
+    }
+}
+
+// Joins the texts of a list with a separator between them.
+fn Join(list List, separator String) String {
+    var out = ""
+    var index = 0
+    while index < list.Len() {
+        if index > 0 {
+            out += separator
+        }
+        out += list.At(index)
+        index += 1
+    }
+    out
+}
+
+// Lowers the ASCII letters of a text.
+fn Lower(value String) String {
+    var out = ""
+    const size = text.ByteLen(value)
+    const letters = "abcdefghijklmnopqrstuvwxyz"
+    var start u64 = 0
+    var index u64 = 0
+    while index < size {
+        const code = ByteAt(value, index)
+        if code >= 65 && code <= 90 {
+            out += Slice(value, start, index) +
+                Slice(letters, code - 65, code - 64)
+            start = index + 1
+        }
+        index += 1
+    }
+    out + Slice(value, start, size)
+}
+
+// Replaces every occurrence of one text inside another.
+fn Replace(value String, old String, fresh String) String {
+    if old == "" return text.Copy(value)
+    var out = ""
+    var rest = text.Copy(value)
+    var more = true
+    while more {
+        const found = text.Find(rest, old)
+        match found {
+            None: {
+                more = false
+            }
+            Some(index): {
+                out += Slice(rest, 0, index) + fresh
+                rest = Slice(
+                    rest,
+                    index + text.ByteLen(old),
+                    text.ByteLen(rest)
+                )
+            }
+        }
+    }
+    out + rest
+}
+
+// Adds spaces before a text until it is at least a width in bytes.
+fn PadLeft(value String, width u64) String {
+    var out = text.Copy(value)
+    while text.ByteLen(out) < width {
+        out = " " + out
+    }
+    out
+}
+
+// Adds spaces after a text until it is at least a width in bytes.
+fn PadRight(value String, width u64) String {
+    var out = text.Copy(value)
+    while text.ByteLen(out) < width {
+        out += " "
+    }
+    out
+}
