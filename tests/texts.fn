@@ -189,3 +189,14 @@ test "a character is written from its code point" {
     expect(FromCode(55296) == "" && FromCode(1114112) == "")
     expect(text.ByteLen(FromCode(0)) == 1 && RuneAt(FromCode(7), 0).Code == 7)
 }
+
+test "a name of a list is compared where it lies" {
+    var list = NewList()
+    list.Append("alpha")
+    list.Append("")
+    list.Append("caffè")
+    expect(list.Is(0, "alpha") && !list.Is(0, "alph") && !list.Is(0, "alphaa"))
+    expect(list.Is(1, "") && !list.Is(1, "x") && list.Is(2, "caffè"))
+    expect(!list.Is(3, "") && !list.Is(-1, "") && !list.Is(3, "alpha"))
+    expect(list.At(2) == "caffè" && list.At(1) == "" && list.At(9) == "")
+}

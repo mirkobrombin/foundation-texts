@@ -7,6 +7,7 @@ Text helpers and an indexed list of texts for Foundation programs.
   `WithoutAt` return new lists.
 - `Fields`, `Lines` and `Split` cut a text into a `List`; `Join` puts one back together.
 - `Cut`, `Trim`, `Lower`, `Replace`, `PadLeft` and `PadRight` work on one text.
+- `List.Is` compares a name where it lies, without copying it.
 - `RuneAt` reads one character, `FromCode` writes one, and `IsLetter`, `IsDigit` and `IsControl`
   classify a code point in any script.
 - `Quoted` and `QuotedRune` write a value the way a message shows what it refuses; `JSONText`

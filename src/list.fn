@@ -9,6 +9,21 @@ fn offsetText(value u64) String {
     Slice("0000000000", 0, 10 - text.ByteLen(digits)) + digits
 }
 
+extern c fn listAtNative(
+    data String,
+    ends String,
+    count i32,
+    index i32
+) String as texts_list_at
+extern c fn listIsNative(
+    data String,
+    ends String,
+    count i32,
+    index i32,
+    value String
+) u32 as texts_list_is
+extern c fn listEndNative(ends String, index i32) u64 as texts_list_end
+
 // An ordered list of texts.
 //
 // The texts lie one after the other in a single text, a NUL byte before
@@ -27,23 +42,18 @@ struct List {
     }
 
     fn endOf(self, index i32) u64 {
-        if index < 0 return 0
-        const place = u64.From(index) else {
-            return 0
-        }
-        var value u64 = 0
-        var digit u64 = 0
-        while digit < 10 {
-            value = value * 10 + ByteAt(self.ends, place * 10 + digit) - 48
-            digit += 1
-        }
-        value
+        listEndNative(self.ends, index)
     }
 
     // Returns a copy of the name at index, or nothing past the end.
     fn At(self, index i32) String {
-        if index < 0 || index >= self.count return ""
-        Slice(self.data, self.endOf(index - 1) + 1, self.endOf(index))
+        listAtNative(self.data, self.ends, self.count, index)
+    }
+
+    // Reports whether the name at index is a text, without copying it.
+    // Nothing is at an index past the end.
+    fn Is(self, index i32, value String) bool {
+        listIsNative(self.data, self.ends, self.count, index, value) != 0
     }
 
     // Adds a name at the end.
