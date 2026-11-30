@@ -287,3 +287,125 @@ fn FromCode(code u64) String {
     }
     made
 }
+
+// Drops white space from both ends of a text, any that `IsSpace` names,
+// as Go's strings.TrimSpace does.
+fn TrimSpace(value String) String {
+    const size = text.ByteLen(value)
+    var start u64 = 0
+    var scanning = true
+    while scanning && start < size {
+        const rune = RuneAt(value, start)
+        scanning = rune.Valid && IsSpace(rune.Code)
+        if scanning {
+            start += rune.Width
+        }
+    }
+    var end = size
+    scanning = true
+    while scanning && end > start {
+        var from = end - 1
+        while from > start && continuation(value, from) && end - from < 4 {
+            from -= 1
+        }
+        const rune = RuneAt(value, from)
+        scanning = rune.Valid && from + rune.Width == end &&
+            IsSpace(rune.Code)
+        if scanning {
+            end = from
+        }
+    }
+    Slice(value, start, end)
+}
+
+fn byteOf(data bytes.Bytes, index u64) u64 {
+    const code = data.At(index) else {
+        return 0
+    }
+    code
+}
+
+fn widthOf(first u64) u64 {
+    if first >= 240 return 4
+    if first >= 224 return 3
+    2
+}
+
+// The lowest second byte a character may have after its first byte.
+fn lowestAfter(first u64) u64 {
+    if first == 224 return 160
+    if first == 240 return 144
+    128
+}
+
+// The highest second byte a character may have after its first byte.
+fn highestAfter(first u64) u64 {
+    if first == 237 return 159
+    if first == 244 return 143
+    191
+}
+
+// Counts the bytes of the valid UTF-8 character that starts at an index,
+// or 0 when the bytes there are not one.
+fn widthAt(data bytes.Bytes, index u64, size u64) u64 {
+    const first = byteOf(data, index)
+    if first < 128 return 1
+    if first < 194 || first > 244 return 0
+    const width = widthOf(first)
+    if index + width > size return 0
+    const second = byteOf(data, index + 1)
+    if second < lowestAfter(first) || second > highestAfter(first) return 0
+    var next u64 = 2
+    while next < width {
+        const code = byteOf(data, index + next)
+        if code < 128 || code > 191 return 0
+        next += 1
+    }
+    width
+}
+
+// Makes text of bytes, writing the replacement character U+FFFD for each
+// run of bytes that are not UTF-8, as Go's strings.ToValidUTF8 does.
+fn Lossy(data bytes.Bytes) String {
+    const whole = data.Text()
+    match whole {
+        Ok(written): {
+            return written
+        }
+        Err(error): {}
+    }
+    const size = data.Len() else {
+        return ""
+    }
+    var out = ""
+    var start u64 = 0
+    var index u64 = 0
+    var broken = false
+    while index < size {
+        const width = widthAt(data, index, size)
+        if width > 0 {
+            broken = false
+            index += width
+            continue
+        }
+        out += piece(data, start, index)
+        if !broken {
+            out += FromCode(65533)
+        }
+        broken = true
+        index += 1
+        start = index
+    }
+    out + piece(data, start, size)
+}
+
+fn piece(data bytes.Bytes, start u64, end u64) String {
+    if start >= end return ""
+    const part = data.Slice(start, end) else {
+        return ""
+    }
+    const written = part.Text() else {
+        return ""
+    }
+    written
+}

@@ -1,6 +1,8 @@
 package texts
 
+import std.bytes
 import std.fs
+import std.parse
 import std.text
 
 test "a list keeps texts in order and finds them" {
@@ -240,4 +242,35 @@ test "a name of a list is compared where it lies" {
     expect(list.Is(1, "") && !list.Is(1, "x") && list.Is(2, "caffè"))
     expect(!list.Is(3, "") && !list.Is(-1, "") && !list.Is(3, "alpha"))
     expect(list.At(2) == "caffè" && list.At(1) == "" && list.At(9) == "")
+}
+
+test "white space is trimmed as Go trims it" {
+    expect(TrimSpace("  a b\t\n") == "a b" && TrimSpace("") == "")
+    const wide = FromCode(12288) + "x" + FromCode(133) + FromCode(160)
+    expect(TrimSpace(wide) == "x")
+    expect(TrimSpace(" " + FromCode(7) + " ") == FromCode(7))
+    expect(TrimSpace("è ") == "è" && TrimSpace("   ") == "")
+}
+
+test "bytes that are not UTF-8 become one replacement character a run" {
+    expect(Lossy(bytes.FromText("caffè")) == "caffè")
+    const built = bytes.NewBuilder(16) else {
+        panic("no builder")
+    }
+    var builder = built
+    const codes = Fields("97 255 254 98 237 160 128")
+    var index = 0
+    while index < codes.Len() {
+        const code = parse.U64(codes.At(index)) else {
+            panic("not a number")
+        }
+        builder.WriteByte(code) else {
+            panic("cannot write")
+        }
+        index += 1
+    }
+    const data = builder.Finish() else {
+        panic("cannot finish")
+    }
+    expect(Lossy(data) == "a" + FromCode(65533) + "b" + FromCode(65533))
 }
