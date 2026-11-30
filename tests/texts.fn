@@ -190,6 +190,14 @@ test "texts are quoted and classified as the reference does" {
     expect(out == wanted)
 }
 
+test "a code point is looked up in a table of ranges" {
+    const table = "00004100005a0000e00000e0"
+    expect(InRanges(table, 65) && InRanges(table, 90) && InRanges(table, 224))
+    expect(!InRanges(table, 64) && !InRanges(table, 91))
+    expect(!InRanges(table, 225))
+    expect(!InRanges("", 65))
+}
+
 test "characters are read from a text one at a time" {
     const snow = RuneAt("a☃b", 1)
     expect(snow.Valid && snow.Code == 9731 && snow.Width == 3)

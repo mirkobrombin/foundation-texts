@@ -80,8 +80,10 @@ fn hexAt(table String, offset u64) u64 {
     value
 }
 
-// Reports whether a code point lies in one of the ranges of a table.
-fn inRanges(table String, code u64) bool {
+// Reports whether a code point lies in one of the ranges of a table: a
+// text of twelve hexadecimal digits for each range, six for its first code
+// point and six for its last, the ranges in rising order.
+fn InRanges(table String, code u64) bool {
     var low u64 = 0
     var high = text.ByteLen(table) / 12
     while low < high {
@@ -103,13 +105,13 @@ fn IsLetter(code u64) bool {
     if code < 128 {
         return (code >= 65 && code <= 90) || (code >= 97 && code <= 122)
     }
-    inRanges(letterRanges(), code)
+    InRanges(letterRanges(), code)
 }
 
 // Reports whether a code point is a decimal digit of any script.
 fn IsDigit(code u64) bool {
     if code < 128 return code >= 48 && code <= 57
-    inRanges(digitRanges(), code)
+    InRanges(digitRanges(), code)
 }
 
 // Reports whether a code point is a number of any kind: a decimal digit,
@@ -117,13 +119,13 @@ fn IsDigit(code u64) bool {
 // such as a fraction.
 fn IsNumber(code u64) bool {
     if code < 128 return code >= 48 && code <= 57
-    inRanges(numberRanges(), code)
+    InRanges(numberRanges(), code)
 }
 
 // Reports whether a code point is white space in any script.
 fn IsSpace(code u64) bool {
     if code < 128 return code == 32 || (code >= 9 && code <= 13)
-    inRanges(spaceRanges(), code)
+    InRanges(spaceRanges(), code)
 }
 
 fn hexDigits(value u64, width u64) String {
@@ -169,7 +171,7 @@ fn escapeOf(rune Rune, value String, offset u64, quote u64) String {
 // when the character shows as it is.
 fn numberEscape(code u64) String {
     if code < 32 || code == 127 return "\\x" + hexDigits(code, 2)
-    if code < 128 || inRanges(printRanges(), code) return ""
+    if code < 128 || InRanges(printRanges(), code) return ""
     if code < 65536 return "\\u" + hexDigits(code, 4)
     "\\U" + hexDigits(code, 8)
 }
