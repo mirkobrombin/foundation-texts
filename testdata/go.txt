@@ -1,0 +1,89 @@
+quote 0: "plain ascii"
+json 0: "plain ascii"
+runes 0: 'p' 'l' 'a' 'i' 'n' ' ' 'a' 's' 'c' 'i' 'i'
+classes 0: L L L L L - L L L L L
+quote 1: ""
+json 1: ""
+runes 1: 
+classes 1: 
+quote 2: "with \"quotes\" and \\ backslash"
+json 2: "with \"quotes\" and \\ backslash"
+runes 2: 'w' 'i' 't' 'h' ' ' '"' 'q' 'u' 'o' 't' 'e' 's' '"' ' ' 'a' 'n' 'd' ' ' '\\' ' ' 'b' 'a' 'c' 'k' 's' 'l' 'a' 's' 'h'
+classes 2: L L L L - - L L L L L L - - L L L - - - L L L L L L L L L
+quote 3: "it's"
+json 3: "it's"
+runes 3: 'i' 't' '\'' 's'
+classes 3: L L - L
+quote 4: "tab\there"
+json 4: "tab\there"
+runes 4: 't' 'a' 'b' '\t' 'h' 'e' 'r' 'e'
+classes 4: L L L C L L L L
+quote 5: "line\nbreak"
+json 5: "line\nbreak"
+runes 5: 'l' 'i' 'n' 'e' '\n' 'b' 'r' 'e' 'a' 'k'
+classes 5: L L L L C L L L L L
+quote 6: "caffè üñî"
+json 6: "caffè üñî"
+runes 6: 'c' 'a' 'f' 'f' 'è' ' ' 'ü' 'ñ' 'î'
+classes 6: L L L L L - L L L
+quote 7: "日本語"
+json 7: "日本語"
+runes 7: '日' '本' '語'
+classes 7: L L L
+quote 8: "emoji 😀 end"
+json 8: "emoji 😀 end"
+runes 8: 'e' 'm' 'o' 'j' 'i' ' ' '😀' ' ' 'e' 'n' 'd'
+classes 8: L L L L L - - - L L L
+quote 9: "a<b>&c"
+json 9: "a\u003cb\u003e\u0026c"
+runes 9: 'a' '<' 'b' '>' '&' 'c'
+classes 9: L - L - - L
+quote 10: "sep\u2028x\u2029y"
+json 10: "sep\u2028x\u2029y"
+runes 10: 's' 'e' 'p' '\u2028' 'x' '\u2029' 'y'
+classes 10: L L L - L - L
+quote 11: "soft\u00adhyphen"
+json 11: "soft­hyphen"
+runes 11: 's' 'o' 'f' 't' '\u00ad' 'h' 'y' 'p' 'h' 'e' 'n'
+classes 11: L L L L - L L L L L L
+quote 12: "bell\aring"
+json 12: "bell\u0007ring"
+runes 12: 'b' 'e' 'l' 'l' '\a' 'r' 'i' 'n' 'g'
+classes 12: L L L L C L L L L
+quote 13: "ctl\x01\x1f\x7f"
+json 13: "ctl\u0001\u001f"
+runes 13: 'c' 't' 'l' '\x01' '\x1f' '\x7f'
+classes 13: L L L C C C
+quote 14: "c1 \u0085 nel"
+json 14: "c1  nel"
+runes 14: 'c' '1' ' ' '\u0085' ' ' 'n' 'e' 'l'
+classes 14: L D - C - L L L
+quote 15: "٣٤ arabic digits ०"
+json 15: "٣٤ arabic digits ०"
+runes 15: '٣' '٤' ' ' 'a' 'r' 'a' 'b' 'i' 'c' ' ' 'd' 'i' 'g' 'i' 't' 's' ' ' '०'
+classes 15: D D - L L L L L L - L L L L L L - D
+quote 16: "mixed-_.09AZaz"
+json 16: "mixed-_.09AZaz"
+runes 16: 'm' 'i' 'x' 'e' 'd' '-' '_' '.' '0' '9' 'A' 'Z' 'a' 'z'
+classes 16: L L L L L - - - D D L L L L
+quote 17: "ªµº feminine micro masculine"
+json 17: "ªµº feminine micro masculine"
+runes 17: 'ª' 'µ' 'º' ' ' 'f' 'e' 'm' 'i' 'n' 'i' 'n' 'e' ' ' 'm' 'i' 'c' 'r' 'o' ' ' 'm' 'a' 's' 'c' 'u' 'l' 'i' 'n' 'e'
+classes 17: L L L - L L L L L L L L - L L L L L - L L L L L L L L L
+quote 18: "ʰ modifier ̀ combining"
+json 18: "ʰ modifier ̀ combining"
+runes 18: 'ʰ' ' ' 'm' 'o' 'd' 'i' 'f' 'i' 'e' 'r' ' ' '̀' ' ' 'c' 'o' 'm' 'b' 'i' 'n' 'i' 'n' 'g'
+classes 18: L - L L L L L L L L - - - L L L L L L L L L
+quote 19: "\ufeffbom"
+json 19: "﻿bom"
+runes 19: '\ufeff' 'b' 'o' 'm'
+classes 19: - L L L
+quote 20: "\u00a0nbsp"
+json 20: " nbsp"
+runes 20: '\u00a0' 'n' 'b' 's' 'p'
+classes 20: - L L L L
+quote 21: "Ａ fullwidth"
+json 21: "Ａ fullwidth"
+runes 21: 'Ａ' ' ' 'f' 'u' 'l' 'l' 'w' 'i' 'd' 't' 'h'
+classes 21: L - L L L L L L L L L
+letters 136104 digits 680

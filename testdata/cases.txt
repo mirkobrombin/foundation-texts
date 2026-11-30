@@ -1,0 +1,22 @@
+plain ascii
+
+with "quotes" and \ backslash
+it's
+tab\there
+line\nbreak
+caffè üñî
+日本語
+emoji 😀 end
+a<b>&c
+sep x y
+soft­hyphen
+bell\aring
+ctl\x01\x1f\x7f
+c1  nel
+٣٤ arabic digits ०
+mixed-_.09AZaz
+ªµº feminine micro masculine
+ʰ modifier ̀ combining
+﻿bom
+ nbsp
+Ａ fullwidth
