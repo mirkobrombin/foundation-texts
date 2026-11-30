@@ -274,3 +274,39 @@ test "bytes that are not UTF-8 become one replacement character a run" {
     }
     expect(Lossy(data) == "a" + FromCode(65533) + "b" + FromCode(65533))
 }
+
+fn join(first String, second String) String {
+    var parts = NewList()
+    parts.Append(text.Copy(first))
+    parts.Append(text.Copy(second))
+    JoinPath(parts)
+}
+
+test "paths are cleaned and joined as Go does" {
+    expect(CleanPath("") == ".")
+    expect(CleanPath(".") == ".")
+    expect(CleanPath("..") == "..")
+    expect(CleanPath("/") == "/")
+    expect(CleanPath("//") == "/")
+    expect(CleanPath("a/b") == "a/b")
+    expect(CleanPath("a//b/") == "a/b")
+    expect(CleanPath("/../a") == "/a")
+    expect(CleanPath("../../a/b") == "../../a/b")
+    expect(CleanPath("a/../..") == "..")
+    expect(CleanPath("a/./b/.") == "a/b")
+    expect(CleanPath("/a/b/../../..") == "/")
+    expect(CleanPath("abc/def/../../../x") == "../x")
+    expect(CleanPath("./") == ".")
+    expect(CleanPath("/./") == "/")
+    expect(CleanPath("a/b/c/../d/..") == "a/b")
+    expect(CleanPath("...") == "...")
+    expect(CleanPath("a/.../b") == "a/.../b")
+    expect(CleanPath("/a/../") == "/")
+    expect(CleanPath("x/..") == ".")
+    expect(CleanPath("x/../..") == "..")
+    expect(join("/var/lib", "") == "/var/lib")
+    expect(join("/var/lib/", "../x") == "/var/x")
+    expect(join("", "") == "")
+    expect(join("", "a") == "a")
+    expect(join("/r/", "a/b") == "/r/a/b")
+}

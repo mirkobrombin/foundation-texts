@@ -8,6 +8,7 @@ Text helpers and an indexed list of texts for Foundation programs.
 - `Fields`, `Lines` and `Split` cut a text into a `List`; `Join` puts one back together.
 - `TrimSpace` trims any white space as Go does; `Lossy` makes text of bytes, writing U+FFFD for
   each run that is not UTF-8.
+- `CleanPath` and `JoinPath` clean and join paths as Go's `path.Clean` and `filepath.Join` do.
 - `Cut`, `Trim`, `Lower`, `Replace`, `PadLeft` and `PadRight` work on one text.
 - `List.Is` compares a name where it lies, without copying it; `List.Set` replaces one.
 - `RuneAt` reads one character, `FromCode` writes one, and `IsLetter`, `IsDigit`, `IsNumber`,

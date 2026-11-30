@@ -1,0 +1,108 @@
+package texts
+
+import std.text
+
+// Returns the shortest path that names the same place, by the rules of
+// Go's path.Clean: runs of slashes become one, `.` parts go, a `..` part
+// takes the part before it away, and a trailing slash goes. An empty path
+// becomes `.`.
+fn CleanPath(path String) String {
+    const size = text.ByteLen(path)
+    if size == 0 return "."
+    var cleaning = startCleaning(ByteAt(path, 0) == 47)
+    var read = cleaning.floor
+    while read < size {
+        const step = partAt(path, read)
+        read += text.ByteLen(step)
+        if step == "" {
+            read += 1
+            continue
+        }
+        cleaning.add(step)
+    }
+    if cleaning.out == "" return "."
+    text.Copy(cleaning.out)
+}
+
+// A path being cleaned: what is kept so far, and how much of it a `..`
+// may not take away.
+struct cleaner {
+    out String
+    floor u64
+    rooted bool
+
+    fn add(&self, step String) void {
+        if step == "." return
+        if step == ".." {
+            const back = backed(self.out, self.floor, self.rooted)
+            self.out = text.Copy(back.path)
+            self.floor = back.floor
+            return
+        }
+        if text.ByteLen(self.out) != floorStart(self.rooted) {
+            self.out += "/"
+        }
+        self.out += step
+    }
+}
+
+fn startCleaning(rooted bool) cleaner {
+    if rooted return cleaner { out = "/" floor = 1 rooted = true }
+    cleaner { out = "" floor = 0 rooted = false }
+}
+
+// Joins parts of a path with slashes and cleans the result, as Go's
+// filepath.Join does; parts that are empty are left out, and nothing
+// comes back when all are.
+fn JoinPath(parts List) String {
+    var kept = NewList()
+    var index = 0
+    while index < parts.Len() {
+        if parts.At(index) != "" {
+            kept.Append(text.Copy(parts.At(index)))
+        }
+        index += 1
+    }
+    if kept.Len() == 0 return ""
+    CleanPath(Join(kept, "/"))
+}
+
+fn floorStart(rooted bool) u64 {
+    if rooted return 1
+    0
+}
+
+// Returns the part of a path that starts at an offset and runs to the
+// next slash.
+fn partAt(path String, offset u64) String {
+    const size = text.ByteLen(path)
+    var end = offset
+    while end < size && ByteAt(path, end) != 47 {
+        end += 1
+    }
+    Slice(path, offset, end)
+}
+
+struct steppedBack {
+    path String
+    floor u64
+}
+
+fn backed(out String, floor u64, rooted bool) steppedBack {
+    var length = text.ByteLen(out)
+    if length > floor {
+        length -= 1
+        while length > floor && ByteAt(out, length) != 47 {
+            length -= 1
+        }
+        return steppedBack { path = Slice(out, 0, length) floor = floor }
+    }
+    if rooted return steppedBack { path = text.Copy(out) floor = floor }
+    var grown = text.Copy(out)
+    if length > 0 {
+        grown += "/"
+    }
+    grown += ".."
+    const size = text.ByteLen(grown)
+    steppedBack { path = grown floor = size }
+}
