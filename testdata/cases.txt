@@ -20,3 +20,4 @@ mixed-_.09AZaz
 ﻿bom
  nbsp
 Ａ fullwidth
+numbers ½ Ⅻ ٣ ¹ and spaces  x x　x

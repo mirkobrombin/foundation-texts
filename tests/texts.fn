@@ -104,6 +104,12 @@ fn classes(code u64) String {
     if IsControl(code) {
         flags += "C"
     }
+    if IsNumber(code) {
+        flags += "N"
+    }
+    if IsSpace(code) {
+        flags += "S"
+    }
     if flags == "" return "-"
     flags
 }
@@ -138,11 +144,23 @@ fn numberText(value i32) String {
     digits
 }
 
-fn counted(letters bool) i32 {
+fn counted(kind String) i32 {
     var count = 0
     var code u64 = 0
     while code <= 1114111 {
-        const found = (letters && IsLetter(code)) || (!letters && IsDigit(code))
+        var found = false
+        if kind == "letters" {
+            found = IsLetter(code)
+        }
+        if kind == "digits" {
+            found = IsDigit(code)
+        }
+        if kind == "numbers" {
+            found = IsNumber(code)
+        }
+        if kind == "spaces" {
+            found = IsSpace(code)
+        }
         if found {
             count += 1
         }
@@ -165,8 +183,10 @@ test "texts are quoted and classified as the reference does" {
         out += caseLines(index, unescapedCase(cases.At(index)))
         index += 1
     }
-    out += "letters " + numberText(counted(true)) + " digits " +
-        numberText(counted(false)) + "\n"
+    out += "letters " + numberText(counted("letters")) + " digits " +
+        numberText(counted("digits")) + " numbers " +
+        numberText(counted("numbers")) + " spaces " +
+        numberText(counted("spaces")) + "\n"
     expect(out == wanted)
 }
 

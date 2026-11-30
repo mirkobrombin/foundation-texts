@@ -112,6 +112,20 @@ fn IsDigit(code u64) bool {
     inRanges(digitRanges(), code)
 }
 
+// Reports whether a code point is a number of any kind: a decimal digit,
+// a letter that counts such as a Roman numeral, or another numeric sign
+// such as a fraction.
+fn IsNumber(code u64) bool {
+    if code < 128 return code >= 48 && code <= 57
+    inRanges(numberRanges(), code)
+}
+
+// Reports whether a code point is white space in any script.
+fn IsSpace(code u64) bool {
+    if code < 128 return code == 32 || (code >= 9 && code <= 13)
+    inRanges(spaceRanges(), code)
+}
+
 fn hexDigits(value u64, width u64) String {
     const digits = "0123456789abcdef"
     var out = ""
