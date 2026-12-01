@@ -410,3 +410,12 @@ test "local paths are told as Go's filepath.IsLocal tells them" {
     }
     expect(!IsLocalPath(""))
 }
+
+test "printable code points follow Unicode 17.0" {
+    expect(IsPrintable(65) && IsPrintable(32) && IsPrintable(232))
+    expect(!IsPrintable(10) && !IsPrintable(127) && !IsPrintable(173))
+    expect(!IsPrintable(888) && !IsPrintable(8203) && !IsPrintable(55296))
+    expect(IsPrintable(128512) && IsPrintable(57344) && IsPrintable(2191))
+    expect(!IsPrintable(917505) && !IsPrintable(1114111))
+    expect(!IsPrintable(1114112))
+}

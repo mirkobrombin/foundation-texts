@@ -122,6 +122,15 @@ fn IsNumber(code u64) bool {
     InRanges(numberRanges(), code)
 }
 
+// Reports whether a code point prints: Unicode 17.0 assigns it and it is
+// not a control, a format character or a surrogate, as GLib's
+// `g_unichar_isprint` decides. Spaces and private use characters print.
+fn IsPrintable(code u64) bool {
+    if code >= 32 && code < 127 return true
+    if code > 1114111 return false
+    !InRanges(unprintableRanges(), code)
+}
+
 // Reports whether a code point is white space in any script.
 fn IsSpace(code u64) bool {
     if code < 128 return code == 32 || (code >= 9 && code <= 13)

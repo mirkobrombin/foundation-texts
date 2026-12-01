@@ -18,8 +18,8 @@ Text helpers and an indexed list of texts for Foundation programs.
 - `Cut`, `Trim`, `Lower`, `Replace`, `PadLeft` and `PadRight` work on one text.
 - `List.Is` compares a name where it lies, without copying it; `List.Set` replaces one.
 - `RuneAt` reads one character, `FromCode` writes one, and `IsLetter`, `IsDigit`, `IsNumber`,
-  `IsSpace` and `IsControl` classify a code point in any script. `InRanges` looks one up in a
-  table of ranges of its own.
+  `IsSpace`, `IsControl` and `IsPrintable` classify a code point in any script. `InRanges` looks
+  one up in a table of ranges of its own.
 - `Quoted` and `QuotedRune` write a value the way a message shows what it refuses; `JSONText`
   writes a JSON string.
 - `ByteAt` and `Slice` are the total forms of the standard ones: out of range gives zero or an
