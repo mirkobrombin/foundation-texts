@@ -339,3 +339,28 @@ test "hexadecimal is read and written as encoding/hex does" {
     expect(hexReads(FromCode(1) + "a", "encoding/hex: invalid byte: U+0001"))
     expect(hexReads("12" + FromCode(127), "encoding/hex: invalid byte: U+007F"))
 }
+
+fn parsedAs(given String, base u64, bits u64, wanted String) bool {
+    match ParseUnsigned(given, base, bits) {
+        Ok(value): FormatUnsigned(value, 10) == wanted
+        Err(reason): reason == "strconv.ParseUint: parsing " + wanted
+    }
+}
+
+test "unsigned numbers are read and written as strconv does" {
+    expect(parsedAs("42", 10, 64, "42"))
+    expect(parsedAs("ff", 16, 32, "255"))
+    expect(parsedAs("FF", 16, 8, "255"))
+    expect(parsedAs("100", 16, 8, "\"100\": value out of range"))
+    expect(parsedAs("", 10, 64, "\"\": invalid syntax"))
+    expect(parsedAs("1_0", 10, 64, "\"1_0\": invalid syntax"))
+    expect(parsedAs("0x10", 16, 64, "\"0x10\": invalid syntax"))
+    expect(parsedAs("-1", 10, 64, "\"-1\": invalid syntax"))
+    const huge = "18446744073709551616x"
+    expect(parsedAs(huge, 10, 64, "\"" + huge + "\": value out of range"))
+    expect(parsedAs("18446744073709551615", 10, 64, "18446744073709551615"))
+    expect(parsedAs("12", 1, 64, "\"12\": invalid base 1"))
+    expect(FormatUnsigned(0, 16) == "0")
+    expect(FormatUnsigned(4096, 16) == "1000")
+    expect(FormatUnsigned(35, 36) == "z")
+}

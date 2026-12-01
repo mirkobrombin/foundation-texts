@@ -1,0 +1,55 @@
+package texts
+
+import std.text
+
+fn digitValue(code u64) u64 {
+    if code >= 48 && code <= 57 return code - 48
+    if code >= 97 && code <= 122 return code - 87
+    if code >= 65 && code <= 90 return code - 55
+    99
+}
+
+// Reads an unsigned number in a base from 2 to 36 that fits in a size in
+// bits, as Go's strconv.ParseUint does with a base other than 0, and
+// words a failure as it does: the first digit that does not fit makes the
+// value out of range, before any later byte is looked at.
+fn ParseUnsigned(value String, base u64, bits u64) Result<u64, String> {
+    const quoted = "strconv.ParseUint: parsing " + Quoted(value) + ": "
+    if base < 2 || base > 36 {
+        return .Err(quoted + "invalid base " + FormatUnsigned(base, 10))
+    }
+    const size = text.ByteLen(value)
+    if size == 0 return .Err(quoted + "invalid syntax")
+    var limit u64 = 18446744073709551615
+    if bits < 64 {
+        limit = (1 << bits) - 1
+    }
+    var out u64 = 0
+    var index u64 = 0
+    while index < size {
+        const digit = digitValue(ByteAt(value, index))
+        index += 1
+        if digit >= base return .Err(quoted + "invalid syntax")
+        if out > (limit - digit) / base {
+            return .Err(quoted + "value out of range")
+        }
+        out = out * base + digit
+    }
+    .Ok(out)
+}
+
+// Writes a number in a base from 2 to 36 with lower-case letters and no
+// leading zeros, as Go's strconv.FormatUint does.
+fn FormatUnsigned(value u64, base u64) String {
+    const digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    if base < 2 || base > 36 return ""
+    if value == 0 return "0"
+    var out = ""
+    var rest = value
+    while rest > 0 {
+        const digit = rest % base
+        out = Slice(digits, digit, digit + 1) + out
+        rest = rest / base
+    }
+    out
+}

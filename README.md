@@ -6,6 +6,8 @@ Text helpers and an indexed list of texts for Foundation programs.
   `Find`, `FindFrom` and `Contains` look one up with a single search. `Sorted`, `Without` and
   `WithoutAt` return new lists.
 - `Fields`, `Lines` and `Split` cut a text into a `List`; `Join` puts one back together.
+- `ParseUnsigned` reads an unsigned number in a base and `FormatUnsigned` writes one, as Go's
+  `strconv.ParseUint` and `strconv.FormatUint` do, with the same error messages.
 - `Hex` writes bytes as hexadecimal and `FromHex` reads them back, failing with the messages of
   Go's `encoding/hex`.
 - `TrimSpace` trims any white space as Go does; `Lossy` makes text of bytes, writing U+FFFD for
