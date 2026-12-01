@@ -310,3 +310,32 @@ test "paths are cleaned and joined as Go does" {
     expect(join("", "a") == "a")
     expect(join("/r/", "a/b") == "/r/a/b")
 }
+
+fn hexReads(given String, wanted String) bool {
+    const read = FromHex(given)
+    match read {
+        Ok(data): Hex(data) == wanted
+        Err(reason): reason == wanted
+    }
+}
+
+test "hexadecimal is read and written as encoding/hex does" {
+    expect(hexReads("", ""))
+    expect(hexReads("00ff", "00ff"))
+    expect(hexReads("ABcd", "abcd"))
+    expect(hexReads("abc", "encoding/hex: odd length hex string"))
+    expect(hexReads("a", "encoding/hex: odd length hex string"))
+    expect(hexReads("0g", "encoding/hex: invalid byte: U+0067 'g'"))
+    expect(hexReads("g0", "encoding/hex: invalid byte: U+0067 'g'"))
+    expect(hexReads("ab c", "encoding/hex: invalid byte: U+0020 ' '"))
+    expect(hexReads("zz1", "encoding/hex: invalid byte: U+007A 'z'"))
+    expect(hexReads("x", "encoding/hex: invalid byte: U+0078 'x'"))
+    expect(
+        hexReads(
+            FromCode(233) + "0",
+            "encoding/hex: invalid byte: U+00C3 '" + FromCode(195) + "'"
+        )
+    )
+    expect(hexReads(FromCode(1) + "a", "encoding/hex: invalid byte: U+0001"))
+    expect(hexReads("12" + FromCode(127), "encoding/hex: invalid byte: U+007F"))
+}

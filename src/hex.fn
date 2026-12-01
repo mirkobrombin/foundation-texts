@@ -1,0 +1,86 @@
+package texts
+
+import std.bytes
+import std.text
+
+fn hexDigit(value u64) String {
+    Slice("0123456789abcdef", value, value + 1)
+}
+
+// Writes bytes as lowercase hexadecimal, two digits each.
+fn Hex(data bytes.Bytes) String {
+    const size = data.Len() else {
+        return ""
+    }
+    var out = ""
+    var index u64 = 0
+    while index < size {
+        const value = data.At(index) else {
+            return out
+        }
+        out += hexDigit(value / 16) + hexDigit(value % 16)
+        index += 1
+    }
+    out
+}
+
+fn hexValue(code u64) u64 {
+    if code >= 48 && code <= 57 return code - 48
+    if code >= 97 && code <= 102 return code - 87
+    if code >= 65 && code <= 70 return code - 55
+    16
+}
+
+// Names a byte the way Go's %#U names it as a character.
+fn byteName(code u64) String {
+    var digits = ""
+    var rest = code
+    while rest > 0 || text.ByteLen(digits) < 4 {
+        const digit = rest % 16
+        digits = Slice("0123456789ABCDEF", digit, digit + 1) + text.Copy(digits)
+        rest = rest / 16
+    }
+    const printable = (code >= 32 && code <= 126) ||
+        (code >= 161 && code <= 255 && code != 173)
+    if !printable return "U+" + digits
+    "U+" + digits + " '" + FromCode(code) + "'"
+}
+
+fn invalidByte(code u64) String {
+    "encoding/hex: invalid byte: " + byteName(code)
+}
+
+// Reads hexadecimal digits, either case, two for each byte. The error
+// reads as Go's encoding/hex writes it.
+fn FromHex(value String) Result<own bytes.Bytes, String> {
+    const size = text.ByteLen(value)
+    const outMade = bytes.NewBuilder(size / 2 + 1) else {
+        return .Err("encoding/hex: out of memory")
+    }
+    var out = outMade
+    var index u64 = 0
+    while index + 1 < size {
+        const high = hexValue(ByteAt(value, index))
+        if high > 15 {
+            return .Err(invalidByte(ByteAt(value, index)))
+        }
+        const low = hexValue(ByteAt(value, index + 1))
+        if low > 15 {
+            return .Err(invalidByte(ByteAt(value, index + 1)))
+        }
+        out.WriteByte(high * 16 + low) else {
+            return .Err("encoding/hex: out of memory")
+        }
+        index += 2
+    }
+    if size % 2 == 1 {
+        if hexValue(ByteAt(value, size - 1)) > 15 {
+            return .Err(invalidByte(ByteAt(value, size - 1)))
+        }
+        return .Err("encoding/hex: odd length hex string")
+    }
+    const made = out.Finish() else {
+        return .Err("encoding/hex: out of memory")
+    }
+    .Ok(made)
+}
