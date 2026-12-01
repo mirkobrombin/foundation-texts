@@ -12,7 +12,9 @@ Text helpers and an indexed list of texts for Foundation programs.
   Go's `encoding/hex`.
 - `TrimSpace` trims any white space as Go does; `Lossy` makes text of bytes, writing U+FFFD for
   each run that is not UTF-8.
-- `CleanPath` and `JoinPath` clean and join paths as Go's `path.Clean` and `filepath.Join` do.
+- `CleanPath` and `JoinPath` clean and join paths as Go's `path.Clean` and `filepath.Join` do,
+  and `IsLocalPath` tells a path that stays beneath its directory as `filepath.IsLocal` does.
+- `EscapeURLPath` and `UnescapeURLPath` write and read the path of a URL as Go's `net/url` does.
 - `Cut`, `Trim`, `Lower`, `Replace`, `PadLeft` and `PadRight` work on one text.
 - `List.Is` compares a name where it lies, without copying it; `List.Set` replaces one.
 - `RuneAt` reads one character, `FromCode` writes one, and `IsLetter`, `IsDigit`, `IsNumber`,

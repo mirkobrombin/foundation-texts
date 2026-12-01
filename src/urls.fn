@@ -1,0 +1,88 @@
+package texts
+
+import std.bytes
+import std.text
+
+fn keptInPath(code u64) bool {
+    if (code >= 97 && code <= 122) || (code >= 65 && code <= 90) return true
+    if code >= 48 && code <= 57 return true
+    const marks = "-_.~$&+,/:;=@"
+    var index u64 = 0
+    while index < text.ByteLen(marks) {
+        if ByteAt(marks, index) == code return true
+        index += 1
+    }
+    false
+}
+
+fn upperHexDigit(value u64) String {
+    Slice("0123456789ABCDEF", value, value + 1)
+}
+
+// Escapes a path for the path of a URL, as Go writes url.URL.Path: every
+// byte but letters, digits and `-_.~$&+,/:;=@` becomes `%` and two
+// upper-case hex digits.
+fn EscapeURLPath(path String) String {
+    var out = ""
+    const size = text.ByteLen(path)
+    var index u64 = 0
+    while index < size {
+        const code = ByteAt(path, index)
+        index += 1
+        if keptInPath(code) {
+            out += Slice(path, index - 1, index)
+            continue
+        }
+        out += "%" + upperHexDigit(code >> 4) + upperHexDigit(code & 15)
+    }
+    out
+}
+
+// Undoes the escapes in the path of a URL, as Go's url.PathUnescape
+// does: a `%` not followed by two hex digits is an error, and `+` stays.
+// A result that is not UTF-8 is an error too.
+fn UnescapeURLPath(escaped String) Result<String, String> {
+    const size = text.ByteLen(escaped)
+    const made = bytes.NewBuilder(size) else {
+        return .Err("out of memory")
+    }
+    var out = made
+    var index u64 = 0
+    while index < size {
+        const code = ByteAt(escaped, index)
+        if code != 37 {
+            out.WriteByte(code) else {
+                return .Err("out of memory")
+            }
+            index += 1
+            continue
+        }
+        if index + 2 >= size {
+            return .Err(invalidEscape(escaped, index, size))
+        }
+        const high = hexValue(ByteAt(escaped, index + 1))
+        const low = hexValue(ByteAt(escaped, index + 2))
+        if high > 15 || low > 15 {
+            return .Err(invalidEscape(escaped, index, size))
+        }
+        out.WriteByte(high * 16 + low) else {
+            return .Err("out of memory")
+        }
+        index += 3
+    }
+    const finished = out.Finish() else {
+        return .Err("out of memory")
+    }
+    const written = finished.Text() else {
+        return .Err("invalid UTF-8 in URL path")
+    }
+    .Ok(written)
+}
+
+fn invalidEscape(escaped String, at u64, size u64) String {
+    var end = at + 3
+    if end > size {
+        end = size
+    }
+    "invalid URL escape " + Quoted(Slice(escaped, at, end))
+}

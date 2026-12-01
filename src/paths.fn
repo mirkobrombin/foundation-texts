@@ -106,3 +106,22 @@ fn backed(out String, floor u64, rooted bool) steppedBack {
     const size = text.ByteLen(grown)
     steppedBack { path = grown floor = size }
 }
+
+// Tells whether a path stays beneath the directory it is read from, as
+// Go's filepath.IsLocal does on Unix: it is not empty, not absolute, and
+// once cleaned it does not start with `..`.
+fn IsLocalPath(path String) bool {
+    if path == "" || ByteAt(path, 0) == 47 return false
+    const parts = Split(path, 47)
+    var dotted = false
+    var index = 0
+    while index < parts.Len() {
+        if parts.At(index) == "." || parts.At(index) == ".." {
+            dotted = true
+        }
+        index += 1
+    }
+    if !dotted return true
+    const cleaned = CleanPath(path)
+    cleaned != ".." && !text.StartsWith(cleaned, "../")
+}

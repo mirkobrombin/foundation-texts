@@ -364,3 +364,49 @@ test "unsigned numbers are read and written as strconv does" {
     expect(FormatUnsigned(4096, 16) == "1000")
     expect(FormatUnsigned(35, 36) == "z")
 }
+
+fn unescaped(value String) String {
+    match UnescapeURLPath(value) {
+        Ok(found): found
+        Err(reason): reason
+    }
+}
+
+test "URL paths escape and unescape as Go's net/url does" {
+    expect(EscapeURLPath("/home/me/a b.txt") == "/home/me/a%20b.txt")
+    const marks = "/x/é!*'()?#%[]{}^`|\\\"<>~-_.$&+,:;=@"
+    expect(EscapeURLPath(marks) ==
+        "/x/%C3%A9%21%2A%27%28%29%3F%23%25%5B%5D%7B%7D%5E%60" +
+        "%7C%5C%22%3C%3E~-_.$&+,:;=@")
+    expect(unescaped("a%20b") == "a b")
+    expect(unescaped("a+b") == "a+b")
+    expect(unescaped("%C3%A9x") == "éx")
+    match UnescapeURLPath("%zz") {
+        Ok(value): panic("unescaped")
+        Err(reason): expect(reason == "invalid URL escape \"%zz\"")
+    }
+    match UnescapeURLPath("abc%2") {
+        Ok(value): panic("unescaped")
+        Err(reason): expect(reason == "invalid URL escape \"%2\"")
+    }
+    match UnescapeURLPath("%") {
+        Ok(value): panic("unescaped")
+        Err(reason): expect(reason == "invalid URL escape \"%\"")
+    }
+}
+
+test "local paths are told as Go's filepath.IsLocal tells them" {
+    const local = Fields(". a a/../b a/./b a/..b ..a a//b/")
+    var index = 0
+    while index < local.Len() {
+        expect(IsLocalPath(local.At(index)))
+        index += 1
+    }
+    const escaping = Fields(".. ../a a/../.. /a")
+    index = 0
+    while index < escaping.Len() {
+        expect(!IsLocalPath(escaping.At(index)))
+        index += 1
+    }
+    expect(!IsLocalPath(""))
+}
