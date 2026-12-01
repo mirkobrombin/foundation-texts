@@ -131,6 +131,16 @@ fn IsPrintable(code u64) bool {
     !InRanges(unprintableRanges(), code)
 }
 
+// Reports whether a code point is a letter or a number under Unicode 17.0,
+// as GLib's `g_unichar_isalnum` decides.
+fn IsAlphanumeric(code u64) bool {
+    if code < 128 {
+        return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) ||
+            (code >= 97 && code <= 122)
+    }
+    InRanges(alphanumericRanges(), code)
+}
+
 // Reports whether a code point is white space in any script.
 fn IsSpace(code u64) bool {
     if code < 128 return code == 32 || (code >= 9 && code <= 13)
@@ -402,6 +412,36 @@ fn Lossy(data bytes.Bytes) String {
             out += FromCode(65533)
         }
         broken = true
+        index += 1
+        start = index
+    }
+    out + piece(data, start, size)
+}
+
+// Makes text of bytes, writing the replacement character U+FFFD for each
+// byte that does not belong to a UTF-8 sequence, as GLib's
+// `g_utf8_make_valid` does.
+fn MadeValid(data bytes.Bytes) String {
+    const whole = data.Text()
+    match whole {
+        Ok(written): {
+            return written
+        }
+        Err(error): {}
+    }
+    const size = data.Len() else {
+        return ""
+    }
+    var out = ""
+    var start u64 = 0
+    var index u64 = 0
+    while index < size {
+        const width = widthAt(data, index, size)
+        if width > 0 {
+            index += width
+            continue
+        }
+        out += piece(data, start, index) + FromCode(65533)
         index += 1
         start = index
     }

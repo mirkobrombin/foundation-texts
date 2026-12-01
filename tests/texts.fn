@@ -419,3 +419,41 @@ test "printable code points follow Unicode 17.0" {
     expect(!IsPrintable(917505) && !IsPrintable(1114111))
     expect(!IsPrintable(1114112))
 }
+
+fn madeValidHex(value String) String {
+    const data = FromHex(value) else {
+        return "bad"
+    }
+    const fixed = MadeValid(data)
+    Hex(bytes.FromText(fixed))
+}
+
+test "made valid replaces every stray byte as GLib does" {
+    expect(madeValidHex("61ff62") == "61efbfbd62")
+    expect(madeValidHex("e28241") == "efbfbdefbfbd41")
+    expect(madeValidHex("c0af") == "efbfbdefbfbd")
+    expect(madeValidHex("eda080") == "efbfbdefbfbdefbfbd")
+    expect(madeValidHex("f4908080") == "efbfbdefbfbdefbfbdefbfbd")
+    expect(madeValidHex("6f6bc3a9") == "6f6bc3a9")
+    expect(madeValidHex("f09f98") == "efbfbdefbfbdefbfbd")
+    expect(madeValidHex("e282acfffe") == "e282acefbfbdefbfbd")
+}
+
+test "alphanumeric code points match GLib" {
+    expect(!IsAlphanumeric(95) && IsAlphanumeric(233))
+    expect(IsAlphanumeric(1632) && IsAlphanumeric(178))
+    expect(!IsAlphanumeric(128512) && IsAlphanumeric(8544))
+    expect(!IsAlphanumeric(12288) && !IsAlphanumeric(1114111))
+    expect(IsAlphanumeric(201552) && IsAlphanumeric(196608))
+}
+
+test "a name is put at a position" {
+    var list = NewList()
+    list.Append("a")
+    list.Append("c")
+    const middle = list.WithAt(1, "b")
+    expect(Join(middle, ",") == "a,b,c")
+    expect(Join(middle.WithAt(0, "z"), ",") == "z,a,b,c")
+    expect(Join(middle.WithAt(9, "end"), ",") == "a,b,c,end")
+    expect(Join(NewList().WithAt(0, "x"), ",") == "x")
+}

@@ -213,6 +213,30 @@ struct List {
         out
     }
 
+    // Returns the list with a name put at a position, the names from there
+    // on moved one place later. A position past the end adds it at the end.
+    fn WithAt(self, position i32, $value String) List {
+        if position >= self.count {
+            var out = List {
+                data = text.Copy(self.data)
+                ends = text.Copy(self.ends)
+                count = self.count
+            }
+            out.Append($value)
+            return out
+        }
+        var out = NewList()
+        var index = 0
+        while index < self.count {
+            if index == position {
+                out.Append(text.Copy(value))
+            }
+            out.Append(self.At(index))
+            index += 1
+        }
+        out
+    }
+
     // Returns the list without every occurrence of value.
     fn Without(self, value String) List {
         var out = NewList()
