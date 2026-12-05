@@ -457,3 +457,11 @@ test "a name is put at a position" {
     expect(Join(middle.WithAt(9, "end"), ",") == "a,b,c,end")
     expect(Join(NewList().WithAt(0, "x"), ",") == "x")
 }
+
+test "sorting names that arrive out of order keeps nothing alive" {
+    var list = NewList()
+    list.Append("nvme0n1")
+    list.Append("sda")
+    list.Append("loop0")
+    expect(Join(list.Sorted(), ",") == "loop0,nvme0n1,sda")
+}

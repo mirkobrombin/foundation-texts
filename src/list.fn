@@ -176,18 +176,14 @@ struct List {
         var out = NewList()
         var first = 0
         var second = 0
-        var mine = left.At(0)
-        var other = right.At(0)
         while first < left.Len() && second < right.Len() {
-            if text.Compare(mine, other) <= 0 {
-                out.Append($mine)
+            if text.Compare(left.At(first), right.At(second)) <= 0 {
+                out.Append(left.At(first))
                 first += 1
-                mine = left.At(first)
-            } else {
-                out.Append($other)
-                second += 1
-                other = right.At(second)
+                continue
             }
+            out.Append(right.At(second))
+            second += 1
         }
         while first < left.Len() {
             out.Append(left.At(first))
